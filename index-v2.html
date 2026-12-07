@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gerador de RDO — Diário de Obra (Multi-dias A4)</title>
+  <style>
+    :root {
+      --borda: #222;
+      --cinza-cab: #e9ecef;
+      --cinza-sec: #f4f6f8;
+      --azul-ui: #1f4e78;
+      --fundo-app: #eef1f5;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11px;
+      color: #111;
+      background: var(--fundo-app);
+    }
+
+    /* Barra superior */
+    .barra-ferramentas {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #18222f;
+      color: #fff;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    .barra-ferramentas .titulo-app {
+      font-weight: bold;
+      font-size: 13px;
+    }
+
+    .acoes-app {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 4px;
+      padding: 7px 11px;
+      font-size: 11.5px;
+      font-weight: 600;
+      transition: opacity 0.15s ease;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .btn-primario {
+      background: #2b7a0b;
+      color: #fff;
+    }
+
+    .btn-secundario {
+      background: #2d5f8b;
+      color: #fff;
+    }
+
+    .btn-neutro {
+      background: #495057;
+      color: #fff;
+    }
+
+    .btn-alerta {
+      background: #9c5700;
+      color: #fff;
+    }
+
+    .btn-perigo {
+      background: #9e1b1b;
+      color: #fff;
+    }
+
+    /* Layout: Lista de RDOs | Formulário | Pré-visualização */
+    .espaco-trabalho {
+      display: grid;
+      grid-template-columns: 205px minmax(330px, 405px) 1fr;
+      gap: 14px;
+      padding: 14px;
+      align-items: start;
+    }
+
+    .painel-lista {
+      background: #fff;
+      border-radius: 6px;
+      padding: 12px;
+      border: 1px solid #d0d7de;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: sticky;
+      top: 58px;
+      max-height: calc(100vh - 76px);
+      overflow-y: auto;
+    }
+
+    .painel-lista h2 {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--azul-ui);
+      border-bottom: 1px solid #dde2e7;
+      padding-bottom: 5px;
+    }
+
+    .lista-rdos {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .item-rdo-btn {
+      width: 100%;
+      text-align: left;
+      background: #f4f6f8;
+      color: #111;
+      border: 1px solid #cfd7df;
+      padding: 6px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .item-rdo-btn.ativo {
+      background: #1f4e78;
+      color: #fff;
+      border-color: #1f4e78;
+    }
+
+    .painel-form {
+      background: #fff;
+      border-radius: 6px;
+      padding: 14px;
+      border: 1px solid #d0d7de;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .painel-form h2 {
+      margin: 0 0 2px;
+      font-size: 13px;
+      color: var(--azul-ui);
+      border-bottom: 1px solid #dde2e7;
+      padding-bottom: 4px;
+    }
+
+    .grupo-campo {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .linha-dupla {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+    }
+
+    .linha-dupla > .grupo-campo,
+    .linha-tripla > .grupo-campo,
+    .mini-acoes-img {
+      min-width: 0;
+    }
+
+    input[type="file"] {
+      max-width: 100%;
+      font-size: 10.5px;
+    }
+
+    .linha-tripla {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #222;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid #b8c2cc;
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 11.5px;
+      background: #fff;
+      color: #111;
+    }
+
+    textarea {
+      min-height: 64px;
+      resize: vertical;
+    }
+
+    .checks-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 2px;
+    }
+
+    .checks-inline label {
+      font-weight: normal;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .mini-acoes-img {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-mini {
+      padding: 4px 8px;
+      font-size: 10.5px;
+      background: #e9ecef;
+      color: #222;
+      border: 1px solid #bcc5cf;
+    }
+
+    /* Pré-visualização de várias páginas A4 */
+    .area-preview {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      overflow-x: auto;
+      width: 100%;
+    }
+
+    .folha-a4 {
+      width: 210mm;
+      min-height: 297mm;
+      background: #fff;
+      padding: 6.5mm 7.5mm;
+      border: 1px solid #bbb;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 4.5px;
+      position: relative;
+    }
+
+    .badge-pagina-ui {
+      font-size: 10px;
+      color: #555;
+      text-align: right;
+      margin-bottom: 2px;
+    }
+
+    table.rdo-tabela {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    table.rdo-tabela th,
+    table.rdo-tabela td {
+      border: 1px solid var(--borda);
+      padding: 3px 5px;
+      vertical-align: middle;
+      word-wrap: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .cel-logo {
+      text-align: center;
+      background: #fff;
+      min-height: 58px;
+      padding: 4px 6px;
+    }
+
+    .cel-logo img {
+      max-height: 56px;
+      max-width: 100%;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .cab-titulo {
+      background: var(--cinza-cab);
+      font-weight: bold;
+      text-align: center;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+    }
+
+    .cab-obra {
+      font-size: 8.8px;
+      font-weight: bold;
+      text-align: center;
+      line-height: 1.25;
+      background: #fafafa;
+    }
+
+    .rotulo-cel {
+      background: var(--cinza-sec);
+      font-weight: bold;
+      font-size: 8.5px;
+      text-transform: uppercase;
+    }
+
+    .centro {
+      text-align: center;
+    }
+
+    .cel-responsavel {
+      white-space: nowrap;
+      font-size: 11px;
+    }
+
+    .negrito {
+      font-weight: bold;
+    }
+
+    .secao-barra {
+      background: var(--cinza-cab);
+      font-weight: bold;
+      font-size: 9px;
+      padding: 2px 5px;
+      border: 1px solid var(--borda);
+      border-bottom: none;
+    }
+
+    .caixa-texto-rdo {
+      border: 1px solid var(--borda);
+      padding: 3.5px 6px;
+      min-height: 36px;
+      font-size: 10.5px;
+      line-height: 1.24;
+      white-space: pre-line;
+    }
+
+    .grelha-equipa {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .grelha-equipa table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.3px;
+    }
+
+    .grelha-equipa th,
+    .grelha-equipa td {
+      border: 1px solid var(--borda);
+      padding: 2px 4px;
+    }
+
+    .grelha-fotos {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      border: 1px solid var(--borda);
+      padding: 4px;
+    }
+
+    .item-foto {
+      border: 1px solid #666;
+      padding: 2px;
+      text-align: center;
+      background: #fcfcfc;
+    }
+
+    .item-foto img {
+      max-width: 100%;
+      max-height: 46mm;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .grelha-vistos {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      border: 1px solid var(--borda);
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .bloco-visto {
+      border-right: 1px solid var(--borda);
+      padding: 4px 6px;
+      min-height: 68px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 8.5px;
+    }
+
+    .bloco-visto:last-child {
+      border-right: none;
+    }
+
+    .area-assinatura {
+      min-height: 38px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .area-assinatura img {
+      max-height: 34px;
+      max-width: 100%;
+      width: auto;
+      object-fit: contain;
+      margin-bottom: 2px;
+    }
+
+    .linha-assinatura {
+      width: 100%;
+      border-top: 1px solid #444;
+      padding-top: 2px;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    @media (max-width: 1180px) {
+      .espaco-trabalho {
+        grid-template-columns: 1fr;
+      }
+      .painel-lista {
+        position: static;
+        max-height: none;
+      }
+      .folha-a4 {
+        width: 100%;
+        min-height: auto;
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 6mm;
+      }
+
+      body {
+        background: #fff;
+      }
+
+      .barra-ferramentas,
+      .painel-lista,
+      .painel-form,
+      .badge-pagina-ui {
+        display: none !important;
+      }
+
+      .espaco-trabalho {
+        display: block;
+        padding: 0;
+      }
+
+      .area-preview {
+        display: block;
+        overflow: visible;
+      }
+
+      .folha-a4 {
+        width: 100%;
+        min-height: 280mm;
+        padding: 0;
+        gap: 4px;
+        border: none;
+        box-shadow: none;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .folha-a4:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="barra-ferramentas">
+    <div class="titulo-app">Gerador de RDO — Diário de Obra (Multi-dias A4)</div>
+    <div class="acoes-app">
+      <button type="button" class="btn-secundario" onclick="adicionarNovoRdo()">+ Novo Dia / RDO</button>
+      <button type="button" class="btn-perigo" onclick="excluirRdoAtual()">Excluir Dia</button>
+      <button type="button" class="btn-alerta" onclick="preencherFolga()">Marcar Folga</button>
+      <button type="button" class="btn-secundario" onclick="exportarLoteJSON()">Salvar Tudo (.json)</button>
+      <button type="button" class="btn-neutro" onclick="document.getElementById('inputJson').click()">Abrir (.json)</button>
+      <button type="button" class="btn-neutro" onclick="configurarNuvem()">Nuvem (URL)</button>
+      <input type="file" id="inputJson" accept=".json" style="display:none" onchange="importarLoteJSON(event)" />
+      <button type="button" class="btn-primario" onclick="window.print()">Gerar / Imprimir PDF</button>
+    </div>
+  </div>
+
+  <div class="espaco-trabalho">
+    <!-- LISTA DE DIAS / RDOs -->
+    <aside class="painel-lista">
+      <h2>Dias no PDF (<span id="contadorRdos">0</span>)</h2>
+      <div class="lista-rdos" id="listaRdos"></div>
+    </aside>
+
+    <!-- FORMULÁRIO DO RDO SELECIONADO -->
+    <form class="painel-form" id="formRdo" onsubmit="return false;">
+      <h2>1. Logo, Assinatura e Identificação</h2>
+
+      <div class="linha-dupla">
+        <div class="grupo-campo">
+          <label for="f_logo">Logo da Empresa</label>
+          <input type="file" id="f_logo" accept="image/*" onchange="carregarLogo(event)" />
+          <div class="mini-acoes-img">
+            <button type="button" class="btn-mini" onclick="removerLogo()">Remover Logo</button>
+          </div>
+        </div>
+
+        <div class="grupo-campo">
+          <label for="f_assinatura">Assinatura Digital (RDO)</label>
+          <input type="file" id="f_assinatura" accept="image/*" onchange="carregarAssinatura(event)" />
+          <div class="mini-acoes-img">
+            <select id="f_onde_assinar" onchange="salvarCampoAtual()" style="padding:3px 5px; font-size:10.5px;">
+              <option value="concremat">Fiscalização Concremat</option>
+              <option value="emap">Fiscalização EMAP</option>
+            </select>
+            <button type="button" class="btn-mini" onclick="removerAssinatura()">Remover</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grupo-campo">
+        <label for="f_obra">Descrição da Obra / Contrato</label>
+        <textarea id="f_obra" style="min-height:46px" oninput="salvarCampoAtual()"></textarea>
+      </div>
+
+      <div class="linha-dupla">
+        <div class="grupo-campo">
+          <label for="f_data">Data do RDO</label>
+          <input type="date" id="f_data" onchange="onDataChange()" oninput="onDataChange()" />
+        </div>
+        <div class="grupo-campo">
+          <label for="f_dia_semana">Dia da Semana</label>
+          <input type="text" id="f_dia_semana" oninput="salvarCampoAtual()" />
+        </div>
+      </div>
+
+      <div class="linha-tripla">
+        <div class="grupo-campo">
+          <label for="f_inicio">Início Contrato</label>
+          <input type="date" id="f_inicio" onchange="onPrazoChange()" oninput="onPrazoChange()" />
+        </div>
+        <div class="grupo-campo">
+          <label for="f_termino">Término Contrato</label>
+          <input type="date" id="f_termino" onchange="onTerminoChange()" oninput="onTerminoChange()" />
+        </div>
+        <div class="grupo-campo">
+          <label for="f_prazo_total">Prazo (dias)</label>
+          <input type="number" id="f_prazo_total" onchange="onPrazoChange()" oninput="onPrazoChange()" />
+        </div>
+      </div>
+
+      <div class="linha-dupla">
+        <div class="grupo-campo">
+          <label for="f_decorrido">Tempo Decorrido (dias)</label>
+          <input type="number" id="f_decorrido" oninput="salvarCampoAtual.call(this)" />
+        </div>
+        <div class="grupo-campo">
+          <label for="f_saldo">Saldo de Prazo (dias)</label>
+          <input type="number" id="f_saldo" oninput="salvarCampoAtual()" />
+        </div>
+      </div>
+
+      <h2>2. Clima e Responsável</h2>
+
+      <div class="linha-dupla">
+        <div class="grupo-campo">
+          <label for="f_clima">Condição Climática</label>
+          <select id="f_clima" onchange="salvarCampoAtual()">
+            <option value="Bom">Bom</option>
+            <option value="Estável">Estável</option>
+            <option value="Chuvoso">Chuvoso</option>
+          </select>
+        </div>
+        <div class="grupo-campo">
+          <label for="f_indice">Índice Pluviométrico</label>
+          <input type="text" id="f_indice" oninput="salvarCampoAtual()" />
+        </div>
+      </div>
+
+      <div class="grupo-campo">
+        <label>Turnos Acompanhados</label>
+        <div class="checks-inline">
+          <label><input type="checkbox" id="f_manha" onchange="salvarCampoAtual()" /> Manhã</label>
+          <label><input type="checkbox" id="f_tarde" onchange="salvarCampoAtual()" /> Tarde</label>
+        </div>
+      </div>
+
+      <div class="grupo-campo">
+        <label for="f_responsavel">Responsável</label>
+        <input type="text" id="f_responsavel" oninput="salvarCampoAtual()" />
+      </div>
+
+      <h2>3. Atividades e Inspeções</h2>
+
+      <div class="grupo-campo">
+        <label for="f_engenharia">Engenharia</label>
+        <textarea id="f_engenharia" style="font-size:13px; line-height:1.35;" oninput="salvarCampoAtual()"></textarea>
+      </div>
+
+      <div class="grupo-campo">
+        <label for="f_seguranca">Segurança do Trabalho</label>
+        <textarea id="f_seguranca" style="font-size:13px; line-height:1.35;" oninput="salvarCampoAtual()"></textarea>
+      </div>
+
+      <div class="grupo-campo">
+        <label for="f_ambiente">Meio Ambiente</label>
+        <textarea id="f_ambiente" style="font-size:13px; line-height:1.35;" oninput="salvarCampoAtual()"></textarea>
+      </div>
+
+      <h2>4. Equipe e Equipamentos</h2>
+
+      <div class="grupo-campo">
+        <label for="f_equipe_resumo">Resumo da Equipe</label>
+        <input type="text" id="f_equipe_resumo" oninput="salvarCampoAtual()" />
+      </div>
+
+      <div class="linha-tripla">
+        <div class="grupo-campo">
+          <label for="eq_coord">Coordenador</label>
+          <input type="text" id="eq_coord" oninput="salvarCampoAtual()" />
+        </div>
+        <div class="grupo-campo">
+          <label for="eq_eng">Eng. Civil</label>
+          <input type="text" id="eq_eng" oninput="salvarCampoAtual()" />
+        </div>
+        <div class="grupo-campo">
+          <label for="eq_plan">Téc. Planej.</label>
+          <input type="text" id="eq_plan" oninput="salvarCampoAtual()" />
+        </div>
+        <div class="grupo-campo">
+          <label for="eq_amb">Téc. Ambiente</label>
+          <input type="text" id="eq_amb" oninput="salvarCampoAtual()" />
+        </div>
+        <div class="grupo-campo">
+          <label for="eq_seg">Téc. Segurança</label>
+          <input type="text" id="eq_seg" oninput="salvarCampoAtual()" />
+        </div>
+        <div class="grupo-campo">
+          <label for="eq_topo">Topógrafo</label>
+          <input type="text" id="eq_topo" oninput="salvarCampoAtual()" />
+        </div>
+        <div class="grupo-campo">
+          <label for="eq_auxtopo">Aux. Topografia</label>
+          <input type="text" id="eq_auxtopo" oninput="salvarCampoAtual()" />
+        </div>
+        <div class="grupo-campo">
+          <label for="eq_auxadm">Aux. Adm.</label>
+          <input type="text" id="eq_auxadm" oninput="salvarCampoAtual()" />
+        </div>
+        <div class="grupo-campo">
+          <label for="eq_mot">Motorista</label>
+          <input type="text" id="eq_mot" oninput="salvarCampoAtual()" />
+        </div>
+      </div>
+
+      <div class="grupo-campo">
+        <label for="f_equipamentos">Equipamentos Utilizados</label>
+        <textarea id="f_equipamentos" style="min-height:48px" oninput="salvarCampoAtual()"></textarea>
+      </div>
+
+      <h2>5. Relatório Fotográfico (Opcional) e Vistos</h2>
+
+      <div class="grupo-campo">
+        <label for="f_fotos">Fotos deste RDO (opcional)</label>
+        <input type="file" id="f_fotos" accept="image/*" multiple onchange="carregarFotosRdo(event)" />
+        <div class="mini-acoes-img">
+          <button type="button" class="btn-mini" onclick="limparFotosRdo()">Limpar Fotos deste Dia</button>
+        </div>
+      </div>
+
+      <div class="grupo-campo">
+        <label for="f_comentarios">Comentários EMAP / Ocorrências</label>
+        <textarea id="f_comentarios" style="min-height:42px" oninput="salvarCampoAtual()"></textarea>
+      </div>
+
+      <div class="linha-dupla">
+        <div class="grupo-campo">
+          <label for="v_emap">Fiscalização EMAP</label>
+          <input type="text" id="v_emap" oninput="salvarCampoAtual()" />
+        </div>
+        <div class="grupo-campo">
+          <label for="v_concremat">Fiscalização Concremat</label>
+          <input type="text" id="v_concremat" oninput="salvarCampoAtual()" />
+        </div>
+      </div>
+    </form>
+
+    <!-- PRÉ-VISUALIZAÇÃO DE TODAS AS PÁGINAS A4 -->
+    <div class="area-preview" id="areaPreview"></div>
+  </div>
+
+  <script>
+    const DIAS_SEMANA = [
+      "domingo",
+      "segunda-feira",
+      "terça-feira",
+      "quarta-feira",
+      "quinta-feira",
+      "sexta-feira",
+      "sábado"
+    ];
+
+    const STORAGE_LOGO = "rdo_app_logo_v2_22";
+    const STORAGE_ASSINATURA = "rdo_app_assinatura_v2_22";
+    const STORAGE_RDOS = "rdo_app_rdos_v2_22";
+
+    let logoDataUrl = "";
+    let assinaturaDataUrl = "";
+
+    function safeGetStorage(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeSetStorage(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function safeRemoveStorage(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch (e) {}
+    }
+
+    function parseDataUtc(isoStr) {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoStr || "");
+      if (!match) return new Date(Date.UTC(2026, 10, 1));
+      return new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])));
+    }
+
+    function formatarDataBR(isoStr) {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoStr || "");
+      if (!match) return isoStr || "";
+      return `${match[3]}/${match[2]}/${match[1]}`;
+    }
+
+    function adicionarDiasIso(isoStr, dias) {
+      const dt = parseDataUtc(isoStr);
+      dt.setUTCDate(dt.getUTCDate() + dias);
+      const y = dt.getUTCFullYear();
+      const m = String(dt.getUTCMonth() + 1).padStart(2, "0");
+      const d = String(dt.getUTCDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function calcularValoresPrazo(dataStr, inicioStr, prazoTotal) {
+      const mData = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dataStr || "");
+      const mIni = /^(\d{4})-(\d{2})-(\d{2})$/.exec(inicioStr || "");
+      const dtAtual = mData ? parseDataUtc(dataStr) : null;
+      const dtInicio = mIni ? parseDataUtc(inicioStr) : null;
+
+      // Fórmula da planilha: Tempo decorrido = F6 - P4 (Data do RDO - Início Contrato)
+      const decorrido =
+        dtAtual && dtInicio
+          ? Math.round((dtAtual - dtInicio) / (1000 * 60 * 60 * 24))
+          : 0;
+
+      // Fórmula da planilha: Saldo de prazo = F5 - J5 (Prazo em dias - Tempo decorrido)
+      const prazoNum = parseInt(prazoTotal, 10);
+      const prazoEfetivo = isNaN(prazoNum) ? 0 : prazoNum;
+      const saldo = prazoEfetivo - decorrido;
+
+      return { decorrido, saldo };
+    }
+
+    function criarModeloRdo(dataIso = "2026-11-01") {
+      const dt = parseDataUtc(dataIso);
+      const prazos = calcularValoresPrazo(dataIso, "2026-06-11", 334);
+      return {
+        f_obra:
+          "GERENCIAMENTO E CONSULTORIA TÉCNICA DE CONTROLE DE OBRAS DE ENGENHARIA RELACIONADOS AOS SERVIÇOS DE ALARGAMENTO DAS RAMPAS DO TERMINAL DELEGADO DE FERRY-BOAT DA PONTA DA ESPERA COM DUPLICAÇÃO DE PASSARELAS, LOCALIZADO EM SÃO LUÍS - MA.",
+        f_data: dataIso,
+        f_dia_semana: DIAS_SEMANA[dt.getUTCDay()],
+        f_inicio: "2026-06-11",
+        f_termino: "2027-05-11",
+        f_prazo_total: 334,
+        f_decorrido: prazos.decorrido,
+        f_saldo: prazos.saldo,
+        f_clima: "Bom",
+        f_indice: "0,00 mm",
+        f_manha: true,
+        f_tarde: true,
+        f_responsavel: "MAGNO RIBEIRO LOPES",
+        f_engenharia: "Foi realizado o acompanhamento das atividades: ",
+        f_seguranca: "Inspeção de segurança nas atividades: ",
+        f_ambiente: "Inspeção ambiental nas atividades: ",
+        f_equipe_resumo:
+          "1 COORDENADOR, 1 ENGENHEIRO CIVIL, 1 TÉCNICO PLANEJAMENTO, 1 TÉCNICO ADMINISTRATIVO, 1 TÉCNICO MEIO AMBIENTE, 1 TÉCNICO SEGURANÇA, 1 TOPÓGRAFO E 1 AUXILIARES DE TOPOGRAFIA",
+        eq_coord: "1",
+        eq_eng: "1",
+        eq_plan: "2",
+        eq_amb: "1",
+        eq_seg: "1",
+        eq_topo: "1",
+        eq_auxtopo: "1",
+        eq_auxadm: "1",
+        eq_mot: "1",
+        f_equipamentos: "1- Veiculo 4x4\n1 - Mini Van\n3- Container",
+        f_comentarios: "",
+        f_onde_assinar: "concremat",
+        v_emap: "FISCALIZAÇÃO EMAP",
+        v_contratada: "",
+        v_concremat: "FISCALIZAÇÃO CONCREMAT",
+        fotos: []
+      };
+    }
+
+    const PREFIXO_ENGENHARIA = "Foi realizado o acompanhamento das atividades: ";
+    const PREFIXO_SEGURANCA = "Inspeção de segurança nas atividades: ";
+    const PREFIXO_AMBIENTE = "Inspeção ambiental nas atividades: ";
+
+    function garantirPrefixoTexto(valor, prefixo) {
+      const txt = String(valor || "");
+      const limpo = txt.replace(/^\s+/, "");
+      if (!limpo) return prefixo;
+      if (limpo.startsWith(prefixo)) return limpo;
+      const prefixoSemEspaco = prefixo.trimEnd();
+      if (limpo.startsWith(prefixoSemEspaco)) {
+        const resto = limpo.slice(prefixoSemEspaco.length).replace(/^\s+/, "");
+        return resto ? prefixo + resto : prefixo;
+      }
+      return prefixo + limpo;
+    }
+
+    function aplicarPrefixosPadraoRdo(rdo) {
+      if (!rdo) return rdo;
+      rdo.f_engenharia = garantirPrefixoTexto(rdo.f_engenharia, PREFIXO_ENGENHARIA);
+      rdo.f_seguranca = garantirPrefixoTexto(rdo.f_seguranca, PREFIXO_SEGURANCA);
+      rdo.f_ambiente = garantirPrefixoTexto(rdo.f_ambiente, PREFIXO_AMBIENTE);
+      return rdo;
+    }
+
+    function normalizarListaRdos(lista) {
+      if (!Array.isArray(lista) || lista.length === 0) {
+        return [criarModeloRdo("2026-11-01")];
+      }
+      return lista.map((item, idx) => {
+        const dataRef = item && item.f_data ? item.f_data : adicionarDiasIso("2026-11-01", idx);
+        const base = criarModeloRdo(dataRef);
+        const merged = Object.assign(base, item || {}, {
+          fotos: Array.isArray(item && item.fotos) ? item.fotos : []
+        });
+        const prazos = calcularValoresPrazo(
+          merged.f_data,
+          merged.f_inicio,
+          merged.f_prazo_total,
+          merged.f_termino
+        );
+        merged.f_decorrido = prazos.decorrido;
+        merged.f_saldo = prazos.saldo;
+        return aplicarPrefixosPadraoRdo(merged);
+      });
+    }
+
+    function persistirRdosLocal() {
+      try {
+        safeSetStorage(STORAGE_RDOS, JSON.stringify(rdos));
+      } catch (e) {
+        const rdosSemFotosPesadas = rdos.map((r) => Object.assign({}, r, { fotos: [] }));
+        safeSetStorage(STORAGE_RDOS, JSON.stringify(rdosSemFotosPesadas));
+      }
+      agendarSalvarPasta();
+      agendarSalvarNuvem();
+    }
+
+    let rdos = [criarModeloRdo("2026-11-01")];
+    let indiceAtual = 0;
+
+    function carregarEstadoInicial() {
+      logoDataUrl = safeGetStorage(STORAGE_LOGO) || "";
+      assinaturaDataUrl = safeGetStorage(STORAGE_ASSINATURA) || "";
+      const salvo = safeGetStorage(STORAGE_RDOS);
+      if (salvo) {
+        try {
+          const parsed = JSON.parse(salvo);
+          rdos = normalizarListaRdos(parsed);
+        } catch (e) {
+          rdos = [criarModeloRdo("2026-11-01")];
+        }
+      }
+      indiceAtual = 0;
+      preencherFormularioComRdo(rdos[0]);
+      renderizarTudo();
+      carregarDaNuvem(false);
+    }
+
+    function carregarLogo(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        logoDataUrl = e.target.result;
+        safeSetStorage(STORAGE_LOGO, logoDataUrl);
+        agendarSalvarPasta();
+        renderizarTudo();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removerLogo() {
+      logoDataUrl = "";
+      safeRemoveStorage(STORAGE_LOGO);
+      document.getElementById("f_logo").value = "";
+      renderizarTudo();
+    }
+
+    function carregarAssinatura(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        assinaturaDataUrl = e.target.result;
+        safeSetStorage(STORAGE_ASSINATURA, assinaturaDataUrl);
+        agendarSalvarPasta();
+        renderizarTudo();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removerAssinatura() {
+      assinaturaDataUrl = "";
+      safeRemoveStorage(STORAGE_ASSINATURA);
+      document.getElementById("f_assinatura").value = "";
+      renderizarTudo();
+    }
+
+    function carregarFotosRdo(event) {
+      const files = Array.from((event.target && event.target.files) || []);
+      if (!files.length) return;
+      const atual = rdos[indiceAtual];
+      if (!atual) return;
+
+      let lidas = 0;
+      const novas = [];
+
+      files.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          novas.push({ src: e.target.result });
+          lidas++;
+          if (lidas === files.length) {
+            atual.fotos = novas;
+            persistirRdosLocal();
+            renderizarTudo();
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function limparFotosRdo() {
+      if (!rdos[indiceAtual]) return;
+      rdos[indiceAtual].fotos = [];
+      document.getElementById("f_fotos").value = "";
+      renderizarTudo();
+    }
+
+    function preencherFormularioComRdo(rdo) {
+      if (!rdo) return;
+      aplicarPrefixosPadraoRdo(rdo);
+      const camposTexto = [
+        "f_obra", "f_data", "f_dia_semana", "f_inicio", "f_termino",
+        "f_prazo_total", "f_decorrido", "f_saldo", "f_clima", "f_indice",
+        "f_responsavel", "f_engenharia", "f_seguranca", "f_ambiente",
+        "f_equipe_resumo", "eq_coord", "eq_eng", "eq_plan", "eq_amb",
+        "eq_seg", "eq_topo", "eq_auxtopo", "eq_auxadm", "eq_mot",
+        "f_equipamentos", "f_comentarios", "f_onde_assinar",
+        "v_emap", "v_contratada", "v_concremat"
+      ];
+      camposTexto.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = rdo[id] !== undefined && rdo[id] !== null ? rdo[id] : "";
+      });
+      document.getElementById("f_manha").checked = Boolean(rdo.f_manha);
+      document.getElementById("f_tarde").checked = Boolean(rdo.f_tarde);
+      document.getElementById("f_fotos").value = "";
+    }
+
+    function salvarCampoAtual() {
+      const atual = rdos[indiceAtual];
+      if (!atual) return;
+      aplicarPrefixosPadraoRdo(atual);
+      const camposTexto = [
+        "f_obra", "f_data", "f_dia_semana", "f_inicio", "f_termino",
+        "f_prazo_total", "f_decorrido", "f_saldo", "f_clima", "f_indice",
+        "f_responsavel", "f_engenharia", "f_seguranca", "f_ambiente",
+        "f_equipe_resumo", "eq_coord", "eq_eng", "eq_plan", "eq_amb",
+        "eq_seg", "eq_topo", "eq_auxtopo", "eq_auxadm", "eq_mot",
+        "f_equipamentos", "f_comentarios", "f_onde_assinar",
+        "v_emap", "v_contratada", "v_concremat"
+      ];
+      camposTexto.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) atual[id] = el.value;
+      });
+      if (this && this.id === "f_decorrido") {
+        const pNum = parseInt(atual.f_prazo_total, 10) || 0;
+        const dNum = parseInt(atual.f_decorrido, 10) || 0;
+        atual.f_saldo = pNum - dNum;
+        const elSaldo = document.getElementById("f_saldo");
+        if (elSaldo) elSaldo.value = atual.f_saldo;
+      }
+      atual.f_manha = document.getElementById("f_manha").checked;
+      atual.f_tarde = document.getElementById("f_tarde").checked;
+      persistirRdosLocal();
+      renderizarTudo();
+    }
+
+    function onDataChange() {
+      const atual = rdos[indiceAtual];
+      if (!atual) return;
+      const dataStr = document.getElementById("f_data").value;
+      if (!dataStr) return;
+      const dt = parseDataUtc(dataStr);
+      const diaSem = DIAS_SEMANA[dt.getUTCDay()];
+      document.getElementById("f_dia_semana").value = diaSem;
+
+      const prazos = calcularValoresPrazo(
+        dataStr,
+        document.getElementById("f_inicio").value,
+        document.getElementById("f_prazo_total").value,
+        document.getElementById("f_termino").value
+      );
+      document.getElementById("f_decorrido").value = prazos.decorrido;
+      document.getElementById("f_saldo").value = prazos.saldo;
+      atual.f_data = dataStr;
+      atual.f_dia_semana = diaSem;
+      atual.f_decorrido = prazos.decorrido;
+      atual.f_saldo = prazos.saldo;
+      persistirRdosLocal();
+      renderizarTudo();
+    }
+
+    function onTerminoChange() {
+      const atual = rdos[indiceAtual];
+      if (!atual) return;
+      atual.f_termino = document.getElementById("f_termino").value;
+      persistirRdosLocal();
+      renderizarTudo();
+    }
+
+    function onPrazoChange() {
+      const atual = rdos[indiceAtual];
+      if (!atual) return;
+      const dataVal = document.getElementById("f_data").value;
+      const inicioVal = document.getElementById("f_inicio").value;
+      const terminoVal = document.getElementById("f_termino").value;
+      const prazoVal = document.getElementById("f_prazo_total").value;
+      const prazos = calcularValoresPrazo(dataVal, inicioVal, prazoVal, terminoVal);
+      document.getElementById("f_decorrido").value = prazos.decorrido;
+      document.getElementById("f_saldo").value = prazos.saldo;
+      atual.f_inicio = inicioVal;
+      atual.f_termino = terminoVal;
+      atual.f_prazo_total = prazoVal;
+      atual.f_decorrido = prazos.decorrido;
+      atual.f_saldo = prazos.saldo;
+      persistirRdosLocal();
+      renderizarTudo();
+    }
+
+    function adicionarNovoRdo() {
+      const ultimo = rdos[rdos.length - 1];
+      const proximaData = ultimo && ultimo.f_data ? adicionarDiasIso(ultimo.f_data, 1) : "2026-11-01";
+      const novo = criarModeloRdo(proximaData);
+      if (ultimo) {
+        novo.f_obra = ultimo.f_obra;
+        novo.f_inicio = ultimo.f_inicio;
+        novo.f_termino = ultimo.f_termino;
+        novo.f_prazo_total = ultimo.f_prazo_total;
+        novo.f_responsavel = ultimo.f_responsavel;
+        novo.f_equipe_resumo = ultimo.f_equipe_resumo;
+        novo.f_equipamentos = ultimo.f_equipamentos;
+        novo.f_onde_assinar = ultimo.f_onde_assinar;
+        novo.v_emap = ultimo.v_emap;
+        novo.v_contratada = ultimo.v_contratada;
+        novo.v_concremat = ultimo.v_concremat;
+        const p = calcularValoresPrazo(proximaData, novo.f_inicio, novo.f_prazo_total, novo.f_termino);
+        novo.f_decorrido = p.decorrido;
+        novo.f_saldo = p.saldo;
+      }
+      rdos.push(novo);
+      indiceAtual = rdos.length - 1;
+      preencherFormularioComRdo(novo);
+      persistirRdosLocal();
+      renderizarTudo();
+    }
+
+    function duplicarRdoAtual() {
+      const atual = rdos[indiceAtual];
+      if (!atual) return;
+      const copia = JSON.parse(JSON.stringify(atual));
+      copia.fotos = Array.isArray(atual.fotos) ? atual.fotos.slice() : [];
+      copia.f_data = adicionarDiasIso(copia.f_data || "2026-11-01", 1);
+      copia.f_dia_semana = DIAS_SEMANA[parseDataUtc(copia.f_data).getUTCDay()];
+      const p = calcularValoresPrazo(copia.f_data, copia.f_inicio, copia.f_prazo_total, copia.f_termino);
+      copia.f_decorrido = p.decorrido;
+      copia.f_saldo = p.saldo;
+      rdos.splice(indiceAtual + 1, 0, copia);
+      indiceAtual += 1;
+      preencherFormularioComRdo(copia);
+      persistirRdosLocal();
+      renderizarTudo();
+    }
+
+    function excluirRdoAtual() {
+      if (rdos.length <= 1) {
+        alert("É necessário manter pelo menos 1 RDO na lista.");
+        return;
+      }
+      rdos.splice(indiceAtual, 1);
+      if (indiceAtual >= rdos.length) indiceAtual = rdos.length - 1;
+      preencherFormularioComRdo(rdos[indiceAtual]);
+      persistirRdosLocal();
+      renderizarTudo();
+    }
+
+    function selecionarRdo(idx) {
+      if (idx < 0 || idx >= rdos.length) return;
+      indiceAtual = idx;
+      preencherFormularioComRdo(rdos[indiceAtual]);
+      renderizarTudo();
+    }
+
+    function preencherFolga() {
+      const atual = rdos[indiceAtual];
+      if (!atual) return;
+      atual.f_engenharia = PREFIXO_ENGENHARIA + "Folga de campo!";
+      atual.f_seguranca = PREFIXO_SEGURANCA;
+      atual.f_ambiente = PREFIXO_AMBIENTE;
+      atual.fotos = [];
+      preencherFormularioComRdo(atual);
+      persistirRdosLocal();
+      renderizarTudo();
+    }
+
+    function escaparHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function montarGrelhaEquipaHtml(rdo) {
+      const colunas = [
+        [
+          ["COORDENADOR", rdo.eq_coord],
+          ["ENGENHEIRO CIVIL", rdo.eq_eng],
+          ["TÉCNICO DE PLANEJAMENTO", rdo.eq_plan]
+        ],
+        [
+          ["TÉCNICO MEIO AMBIENTE", rdo.eq_amb],
+          ["TÉCNICO SEGURANÇA", rdo.eq_seg],
+          ["TOPÓGRAFO", rdo.eq_topo]
+        ],
+        [
+          ["AUX. TOPOGRAFIA", rdo.eq_auxtopo],
+          ["AUXILIAR ADM.", rdo.eq_auxadm],
+          ["MOTORISTA", rdo.eq_mot]
+        ]
+      ];
+
+      return colunas
+        .map(
+          (col) => `
+          <table>
+            <thead>
+              <tr>
+                <th style="width:76%; text-align:left; background:#f4f6f8;">Descrição</th>
+                <th style="width:24%; text-align:center; background:#f4f6f8;">Quant.</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${col
+                .map(
+                  ([cargo, qtd]) => `
+                  <tr>
+                    <td>${escaparHtml(cargo)}</td>
+                    <td style="text-align:center;">${escaparHtml(qtd || "")}</td>
+                  </tr>
+                `
+                )
+                .join("")}
+            </tbody>
+          </table>
+        `
+        )
+        .join("");
+    }
+
+    function blocoAssinaturaHtml(alvo, rdo, textoPadrao) {
+      const imgTag =
+        assinaturaDataUrl && rdo.f_onde_assinar === alvo
+          ? `<img src="${assinaturaDataUrl}" alt="" />`
+          : "";
+      return `
+        <div class="area-assinatura">
+          ${imgTag}
+          <div class="linha-assinatura">${escaparHtml(textoPadrao || "")}</div>
+        </div>
+      `;
+    }
+
+    function gerarPaginaA4Html(rdo, idx, total) {
+      const manha = rdo.f_manha ? "[X] Manhã" : "[  ] Manhã";
+      const tarde = rdo.f_tarde ? "[X] Tarde" : "[  ] Tarde";
+      const climaTexto = ["Bom", "Estável", "Chuvoso"]
+        .map((op) => `${rdo.f_clima === op ? "[X]" : "[  ]"} ${op}`)
+        .join("     ");
+
+      const logoHtml = logoDataUrl
+        ? `<img src="${logoDataUrl}" alt="" />`
+        : `<span style="font-size:8px; color:#666;">LOGO</span>`;
+
+      const fotosHtml =
+        rdo.fotos && rdo.fotos.length
+          ? `
+          <div>
+            <div class="secao-barra">RELATÓRIO FOTOGRÁFICO</div>
+            <div class="grelha-fotos">
+              ${rdo.fotos
+                .map(
+                  (f) => `
+                  <div class="item-foto">
+                    <img src="${f.src}" alt="" />
+                  </div>
+                `
+                )
+                .join("")}
+            </div>
+          </div>
+        `
+          : "";
+
+      return `
+        <div class="folha-a4">
+          <div class="badge-pagina-ui">Página ${idx + 1} de ${total} — RDO ${escaparHtml(formatarDataBR(rdo.f_data))}</div>
+          <table class="rdo-tabela">
+            <colgroup>
+              <col style="width: 13%" />
+              <col style="width: 14%" />
+              <col style="width: 13%" />
+              <col style="width: 13%" />
+              <col style="width: 13%" />
+              <col style="width: 12%" />
+              <col style="width: 22%" />
+            </colgroup>
+            <tr>
+              <td class="cel-logo">${logoHtml}</td>
+              <td colspan="6" class="cab-titulo">DIÁRIO DE OBRA — RDO</td>
+            </tr>
+            <tr>
+              <td class="rotulo-cel centro">OBRA</td>
+              <td colspan="6" class="cab-obra">${escaparHtml(rdo.f_obra || "")}</td>
+            </tr>
+            <tr>
+              <td class="rotulo-cel">INÍCIO CONTRATO</td>
+              <td class="centro negrito">${escaparHtml(formatarDataBR(rdo.f_inicio))}</td>
+              <td class="rotulo-cel">TÉRMINO CONTRATO</td>
+              <td class="centro negrito">${escaparHtml(formatarDataBR(rdo.f_termino))}</td>
+              <td class="rotulo-cel">PRAZO CONTRATUAL</td>
+              <td colspan="2" class="centro negrito">${escaparHtml(rdo.f_prazo_total || 0)} dias</td>
+            </tr>
+            <tr>
+              <td class="rotulo-cel">DATA HOJE</td>
+              <td class="centro negrito">${escaparHtml(formatarDataBR(rdo.f_data))}</td>
+              <td class="rotulo-cel">DIA DA SEMANA</td>
+              <td class="centro">${escaparHtml(rdo.f_dia_semana || "")}</td>
+              <td class="rotulo-cel">TEMPO DECORRIDO</td>
+              <td class="rotulo-cel">SALDO DE PRAZO</td>
+              <td class="rotulo-cel centro">RESPONSÁVEL</td>
+            </tr>
+            <tr>
+              <td colspan="4" class="centro negrito">Turnos: ${manha}    ${tarde}</td>
+              <td class="centro negrito">${escaparHtml(rdo.f_decorrido || 0)} dias</td>
+              <td class="centro negrito">${escaparHtml(rdo.f_saldo || 0)} dias</td>
+              <td class="centro negrito cel-responsavel">${escaparHtml(rdo.f_responsavel || "")}</td>
+            </tr>
+            <tr>
+              <td class="rotulo-cel">CONDIÇÕES CLIMÁTICAS</td>
+              <td colspan="3" class="centro">${climaTexto}</td>
+              <td colspan="2" class="rotulo-cel centro">ÍNDICE PLUVIOMÉTRICO</td>
+              <td class="centro negrito">${escaparHtml(rdo.f_indice || "")}</td>
+            </tr>
+            <tr>
+              <td class="rotulo-cel">EQUIPE</td>
+              <td colspan="6" style="font-size: 8.3px;">${escaparHtml(rdo.f_equipe_resumo || "")}</td>
+            </tr>
+          </table>
+
+          <div>
+            <div class="secao-barra">ENGENHARIA</div>
+            <div class="caixa-texto-rdo">${escaparHtml(garantirPrefixoTexto(rdo.f_engenharia, PREFIXO_ENGENHARIA))}</div>
+          </div>
+
+          <div>
+            <div class="secao-barra">SEGURANÇA DO TRABALHO</div>
+            <div class="caixa-texto-rdo">${escaparHtml(garantirPrefixoTexto(rdo.f_seguranca, PREFIXO_SEGURANCA))}</div>
+          </div>
+
+          <div>
+            <div class="secao-barra">MEIO AMBIENTE</div>
+            <div class="caixa-texto-rdo">${escaparHtml(garantirPrefixoTexto(rdo.f_ambiente, PREFIXO_AMBIENTE))}</div>
+          </div>
+
+          <div>
+            <div class="secao-barra">EQUIPE ENVOLVIDA</div>
+            <div class="grelha-equipa">${montarGrelhaEquipaHtml(rdo)}</div>
+          </div>
+
+          <div>
+            <div class="secao-barra">EQUIPAMENTOS UTILIZADOS</div>
+            <div class="caixa-texto-rdo" style="min-height: 34px;">${escaparHtml(rdo.f_equipamentos || "")}</div>
+          </div>
+
+          ${fotosHtml}
+
+          <div>
+            <div class="secao-barra">COMENTÁRIOS EMAP / OCORRÊNCIAS</div>
+            <div class="caixa-texto-rdo" style="min-height: 36px;">${escaparHtml(rdo.f_comentarios || "")}</div>
+          </div>
+
+          <div class="grelha-vistos">
+            <div class="bloco-visto">
+              <div class="rotulo-cel centro">FISCALIZAÇÃO EMAP</div>
+              <div class="area-assinatura"></div>
+            </div>
+            <div class="bloco-visto">
+              <div class="rotulo-cel centro">FISCALIZAÇÃO CONCREMAT</div>
+              <div class="area-assinatura">
+                ${assinaturaDataUrl && rdo.f_onde_assinar === "concremat" ? `<img src="${assinaturaDataUrl}" alt="" />` : ""}
+                <div style="font-size:8px; font-weight:bold; text-align:center; margin-bottom:2px;">ENGª. MAGNO RIBEIRO LOPES</div>
+                <div class="linha-assinatura">FISCALIZAÇÃO CONCREMAT</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderizarLista() {
+      const container = document.getElementById("listaRdos");
+      const contador = document.getElementById("contadorRdos");
+      if (!Array.isArray(rdos) || rdos.length === 0) {
+        rdos = [criarModeloRdo("2026-11-01")];
+        indiceAtual = 0;
+      }
+      if (indiceAtual < 0 || indiceAtual >= rdos.length) {
+        indiceAtual = 0;
+      }
+      contador.textContent = String(rdos.length);
+      container.innerHTML = rdos
+        .map((r, i) => {
+          const ativo = i === indiceAtual ? "ativo" : "";
+          const dtBr = formatarDataBR(r.f_data) || `Dia ${i + 1}`;
+          return `
+            <button type="button" class="item-rdo-btn ${ativo}" onclick="selecionarRdo(${i})">
+              <span><strong>${escaparHtml(dtBr)}</strong></span>
+              <span style="font-size:10px;">${escaparHtml((r.f_dia_semana || "").slice(0, 3))}</span>
+            </button>
+          `;
+        })
+        .join("");
+    }
+
+    function renderizarTudo() {
+      if (!logoDataUrl) {
+        logoDataUrl = safeGetStorage(STORAGE_LOGO) || "";
+      }
+      if (!assinaturaDataUrl) {
+        assinaturaDataUrl = safeGetStorage(STORAGE_ASSINATURA) || "";
+      }
+      renderizarLista();
+      const preview = document.getElementById("areaPreview");
+      const rdoAtivo = rdos[indiceAtual] || rdos[0];
+      preview.innerHTML = gerarPaginaA4Html(rdoAtivo, indiceAtual, rdos.length);
+    }
+
+    // Na impressão/PDF, renderiza todas as páginas de todos os dias e restaura a do dia ativo depois
+    window.addEventListener("beforeprint", () => {
+      const preview = document.getElementById("areaPreview");
+      if (preview) {
+        preview.innerHTML = rdos.map((r, i) => gerarPaginaA4Html(r, i, rdos.length)).join("");
+      }
+    });
+
+    window.addEventListener("afterprint", () => {
+      renderizarTudo();
+    });
+
+    function exportarLoteJSON() {
+      const payload = {
+        rdos,
+        logoDataUrl,
+        assinaturaDataUrl
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "RDOs_Lote.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importarLoteJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && Array.isArray(parsed.rdos) && parsed.rdos.length) {
+            rdos = normalizarListaRdos(parsed.rdos);
+          } else if (Array.isArray(parsed) && parsed.length) {
+            rdos = normalizarListaRdos(parsed);
+          } else {
+            throw new Error("Formato inválido");
+          }
+          if (parsed && typeof parsed.logoDataUrl === "string" && parsed.logoDataUrl) {
+            logoDataUrl = parsed.logoDataUrl;
+            safeSetStorage(STORAGE_LOGO, logoDataUrl);
+          }
+          if (parsed && typeof parsed.assinaturaDataUrl === "string" && parsed.assinaturaDataUrl) {
+            assinaturaDataUrl = parsed.assinaturaDataUrl;
+            safeSetStorage(STORAGE_ASSINATURA, assinaturaDataUrl);
+          }
+          indiceAtual = 0;
+          preencherFormularioComRdo(rdos[0]);
+          persistirRdosLocal();
+          renderizarTudo();
+        } catch (err) {
+          alert("Não foi possível carregar o arquivo JSON.");
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+
+    const STORAGE_CLOUD_URL = "rdo_app_cloud_url_v2_22";
+    let cloudSyncTimer = null;
+
+    const URL_NUVEM_PADRAO = "https://script.google.com/macros/s/AKfycby9SwsA7xUB_ergZ8cKiaYyOvxWmwj9G7u6qdA0V7SUM32F9ElA8F-ZERSaPpnoBNAa/exec";
+
+    function obterUrlNuvem() {
+      const salvo = safeGetStorage(STORAGE_CLOUD_URL);
+      if (!salvo || !salvo.trim()) return URL_NUVEM_PADRAO;
+      return salvo.trim();
+    }
+
+    function configurarNuvem() {
+      const atualUrl = obterUrlNuvem();
+      const nova = prompt(
+        "Informe a URL de API/Webhook para salvar/carregar o lote JSON na nuvem (ou deixe vazio para desativar):",
+        atualUrl
+      );
+      if (nova === null) return;
+      const limpa = nova.trim();
+      if (limpa) {
+        safeSetStorage(STORAGE_CLOUD_URL, limpa);
+        carregarDaNuvem(true);
+      } else {
+        safeRemoveStorage(STORAGE_CLOUD_URL);
+        alert("Sincronização em URL remota desativada.");
+      }
+    }
+
+    function agendarSalvarNuvem() {
+      const url = obterUrlNuvem();
+      if (!url) return;
+      clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => {
+        salvarNaNuvem(url);
+      }, 600);
+    }
+
+    function ehUrlAppsScript(url) {
+      return /script\.google\.com\/macros\/s\//i.test(String(url || ""));
+    }
+
+    async function salvarNaNuvem(url) {
+      try {
+        const payload = {
+          rdos,
+          logoDataUrl,
+          assinaturaDataUrl,
+          atualizadoEm: new Date().toISOString()
+        };
+        if (ehUrlAppsScript(url)) {
+          await fetch(url, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+        } else {
+          await fetch(url, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        }
+      } catch (e) {
+        // Silencioso para não interromper o uso offline/local
+      }
+    }
+
+    async function carregarDaNuvem(avisarSucesso = false) {
+      const url = obterUrlNuvem();
+      if (!url) return;
+      try {
+        const resp = await fetch(url, { method: "GET" });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const parsed = data && data.record ? data.record : data;
+        if (parsed && Array.isArray(parsed.rdos) && parsed.rdos.length) {
+          rdos = normalizarListaRdos(parsed.rdos);
+          if (parsed.logoDataUrl) {
+            logoDataUrl = parsed.logoDataUrl;
+            safeSetStorage(STORAGE_LOGO, logoDataUrl);
+          }
+          if (parsed.assinaturaDataUrl) {
+            assinaturaDataUrl = parsed.assinaturaDataUrl;
+            safeSetStorage(STORAGE_ASSINATURA, assinaturaDataUrl);
+          }
+          indiceAtual = 0;
+          preencherFormularioComRdo(rdos[0]);
+          persistirRdosLocal();
+          renderizarTudo();
+          if (avisarSucesso) alert("Dados carregados do Google Drive / nuvem com sucesso.");
+        } else if (avisarSucesso) {
+          alert("Conectado à nuvem, mas ainda não há RDOs salvos no arquivo.");
+        }
+      } catch (e) {
+        if (avisarSucesso) alert("Não foi possível conectar à URL da nuvem.");
+      }
+    }
+
+
+    // --- Pasta Local (File System Access API em contextos seguros http/https/localhost) ---
+    let dirHandlePasta = null;
+    let pastaSyncTimer = null;
+
+    function obterPayloadCompleto() {
+      return {
+        rdos,
+        logoDataUrl,
+        assinaturaDataUrl,
+        atualizadoEm: new Date().toISOString()
+      };
+    }
+
+    async function gravarNaPastaVinculada() {
+      if (!dirHandlePasta) return;
+      try {
+        const arqHandle = await dirHandlePasta.getFileHandle("rdo_dados_lote.json", { create: true });
+        const writable = await arqHandle.createWritable();
+        await writable.write(JSON.stringify(obterPayloadCompleto(), null, 2));
+        await writable.close();
+      } catch (e) {
+        // Falha silenciosa se permissão revogada
+      }
+    }
+
+    function agendarSalvarPasta() {
+      if (!dirHandlePasta) return;
+      clearTimeout(pastaSyncTimer);
+      pastaSyncTimer = setTimeout(() => {
+        gravarNaPastaVinculada();
+      }, 400);
+    }
+
+    async function vincularPastaLocal() {
+      if (typeof window.showDirectoryPicker !== "function") {
+        alert(
+          "Este navegador ou modo de abertura (ex.: arquivo direto file://) não permite gravar numa pasta automaticamente por segurança.\n\n" +
+          "Use o botão 'Salvar Tudo (.json)' para guardar tudo (incluindo fotos, logo e assinatura) dentro da pasta do HTML."
+        );
+        return;
+      }
+      try {
+        dirHandlePasta = await window.showDirectoryPicker({ mode: "readwrite" });
+        try {
+          const arqHandle = await dirHandlePasta.getFileHandle("rdo_dados_lote.json", { create: false });
+          const arquivo = await arqHandle.getFile();
+          const texto = await arquivo.text();
+          const parsed = JSON.parse(texto);
+          if (parsed && Array.isArray(parsed.rdos) && parsed.rdos.length) {
+            rdos = normalizarListaRdos(parsed.rdos);
+            if (parsed.logoDataUrl) {
+              logoDataUrl = parsed.logoDataUrl;
+              safeSetStorage(STORAGE_LOGO, logoDataUrl);
+            }
+            if (parsed.assinaturaDataUrl) {
+              assinaturaDataUrl = parsed.assinaturaDataUrl;
+              safeSetStorage(STORAGE_ASSINATURA, assinaturaDataUrl);
+            }
+            indiceAtual = 0;
+            preencherFormularioComRdo(rdos[0]);
+            renderizarTudo();
+          }
+        } catch (errLeitura) {
+          // Pasta ainda não tem rdo_dados_lote.json; cria agora
+        }
+        await gravarNaPastaVinculada();
+        alert("Pasta vinculada! Os dados e anexos serão salvos em 'rdo_dados_lote.json' dentro da pasta escolhida.");
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          alert("Não foi possível acessar a pasta selecionada.");
+        }
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", carregarEstadoInicial);
+  </script>
+</body>
+</html>
