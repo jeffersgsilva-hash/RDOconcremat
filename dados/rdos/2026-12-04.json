@@ -5,8 +5,8 @@
   "f_inicio": "2026-06-11",
   "f_termino": "2027-05-11",
   "f_prazo_total": "334",
-  "f_decorrido": "176",
-  "f_saldo": "158",
+  "f_decorrido": 176,
+  "f_saldo": 158,
   "f_clima": "Bom",
   "f_indice": "0,00 mm",
   "f_manha": true,
@@ -32,5 +32,12 @@
   "v_emap_nome": "",
   "v_concremat": "FISCALIZAÇÃO CONCREMAT",
   "v_concremat_nome": "ENGª. MAGNO RIBEIRO LOPES",
-  "fotos": []
+  "fotos": [
+    {
+      "path": "dados/fotos/2026-12-04/1796900136696-0.jpg"
+    },
+    {
+      "path": "dados/fotos/2026-12-04/1796900138738-1.jpg"
+    }
+  ]
 }
