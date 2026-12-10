@@ -32,5 +32,18 @@
   "v_emap_nome": "",
   "v_concremat": "FISCALIZAÇÃO CONCREMAT",
   "v_concremat_nome": "ENGª. MAGNO RIBEIRO LOPES",
-  "fotos": []
+  "fotos": [
+    {
+      "path": "dados/fotos/2026-12-07/1796901452087-0.jpg"
+    },
+    {
+      "path": "dados/fotos/2026-12-07/1796901454457-1.jpg"
+    },
+    {
+      "path": "dados/fotos/2026-12-07/1796901456553-2.jpg"
+    },
+    {
+      "path": "dados/fotos/2026-12-07/1796901458631-3.jpg"
+    }
+  ]
 }
