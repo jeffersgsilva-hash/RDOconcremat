@@ -5,8 +5,8 @@
   "f_inicio": "2026-06-11",
   "f_termino": "2027-05-11",
   "f_prazo_total": "334",
-  "f_decorrido": "183",
-  "f_saldo": "151",
+  "f_decorrido": 183,
+  "f_saldo": 151,
   "f_clima": "Bom",
   "f_indice": "0,00 mm",
   "f_manha": true,
@@ -35,5 +35,15 @@
   "f_tipo_dia": "normal",
   "f_feriado_nome": "",
   "f_backup": null,
-  "fotos": []
+  "fotos": [
+    {
+      "path": "dados/fotos/2026-12-11/1797248825689-0.jpg"
+    },
+    {
+      "path": "dados/fotos/2026-12-11/1797248827681-1.jpg"
+    },
+    {
+      "path": "dados/fotos/2026-12-11/1797248829792-2.jpg"
+    }
+  ]
 }
