@@ -35,5 +35,15 @@
   "f_tipo_dia": "normal",
   "f_feriado_nome": "",
   "f_backup": null,
-  "fotos": []
+  "fotos": [
+    {
+      "path": "dados/fotos/2026-12-15/1797613540274-0.jpg"
+    },
+    {
+      "path": "dados/fotos/2026-12-15/1797613542428-1.jpg"
+    },
+    {
+      "path": "dados/fotos/2026-12-15/1797613544346-2.jpg"
+    }
+  ]
 }
